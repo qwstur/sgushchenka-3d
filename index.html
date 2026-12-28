@@ -1,0 +1,455 @@
+<!doctype html>
+<!-- /data/user/0/com.antigravity.mobile/files/.gemini/antigravity-app/scratch/sgushchenka-3d/index.html -->
+<html lang="ru" data-flavor="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>БЕЛОЕ ЗОЛОТО — Сгущённое молоко ГОСТ · 3D Витрина</title>
+  <meta name="description" content="Интерактивная 3D-реклама цельного сгущённого молока «Белое Золото» по ГОСТ 31688-2012. Классическая и варёная.">
+  <meta name="theme-color" content="#eef2f8" id="theme-color-meta">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Scroll progress indicator (CSS scroll-timeline + JS fallback) -->
+  <div id="progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Film grain + vignette studio atmosphere -->
+  <div class="studio-backdrop" aria-hidden="true"></div>
+  <div class="studio-vignette" aria-hidden="true"></div>
+  <div class="studio-grain" aria-hidden="true"></div>
+
+  <!-- Preloader curtain -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-mark">БЗ</div>
+      <div class="preloader-caption">БЕЛОЕ ЗОЛОТО · ГОСТ 31688-2012</div>
+      <div class="preloader-bar"><span id="preloader-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- Fixed 3D WebGL stage -->
+  <div id="stage-wrap" class="stage-wrap" aria-label="Интерактивная 3D-модель банки сгущённого молока">
+    <canvas id="stage-canvas"></canvas>
+    <div id="webgl-fallback" class="webgl-fallback" hidden>
+      <div class="fallback-card">
+        <div class="fallback-badge">ГОСТ 31688-2012 · 8,5%</div>
+        <p class="fallback-title">БЕЛОЕ ЗОЛОТО</p>
+        <p class="fallback-text">В этом браузере WebGL отключён. Включите аппаратное ускорение, чтобы вращать 3D-банку.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal fixed editorial header -->
+  <header class="site-header" id="site-header">
+    <a href="#chapter-hero" class="brand" aria-label="Белое Золото — в начало">
+      <span class="brand-seal" aria-hidden="true"></span>
+      <span class="brand-name">БЕЛОЕ ЗОЛОТО</span>
+      <span class="brand-year">С 1939</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Разделы">
+      <a href="#chapter-craft" data-nav="1">Ремесло</a>
+      <a href="#chapter-composition" data-nav="2">Состав</a>
+      <a href="#chapter-pour" data-nav="3">Тягучесть</a>
+      <a href="#chapter-flavors" data-nav="4">Вкусы</a>
+      <a href="#chapter-table" data-nav="5">На стол</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="flavor-mini" role="group" aria-label="Выбор вкуса">
+        <button type="button" class="flavor-mini-btn is-active" data-set-flavor="classic">Классик</button>
+        <button type="button" class="flavor-mini-btn" data-set-flavor="boiled">Варёная</button>
+      </div>
+      <button type="button" class="btn-order" id="open-order-btn" command="show-modal" commandfor="order-dialog">
+        <span>Заказать</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating 3D Studio Control Dock -->
+  <aside class="studio-dock" aria-label="Управление 3D-сценой">
+    <button type="button" class="dock-btn" id="dock-flavor-btn" data-tooltip="Сменить вкус">
+      <span class="dock-dot" aria-hidden="true"></span>
+      <span id="dock-flavor-label">Варёная</span>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="dock-lid-btn" data-tooltip="Открыть или закрыть крышку">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <ellipse cx="12" cy="8" rx="7" ry="2.6"></ellipse>
+        <path d="M5 8v8c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V8"></path>
+        <path d="M9.5 6.8l5-3.3"></path>
+      </svg>
+      <span id="dock-lid-label">Открыть</span>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="dock-spin-btn" aria-label="Пауза авто-вращения">
+      <svg id="dock-spin-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="7" y="5" width="3.2" height="14" rx="1"></rect>
+        <rect x="13.8" y="5" width="3.2" height="14" rx="1"></rect>
+      </svg>
+      <span id="dock-spin-label">Пауза</span>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn dock-btn-icon" id="dock-reset-btn" aria-label="Сбросить ракурс">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- Main Scrollytelling Content -->
+  <main id="chapters">
+
+    <!-- 01 · HERO -->
+    <section class="chapter chapter-hero" id="chapter-hero" data-chapter="0">
+      <div class="hero-top-meta reveal-static">
+        <span class="mono-pill" id="hero-gost-pill">ГОСТ 31688-2012</span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span class="mono-text" id="hero-flavor-meta">ЦЕЛЬНОЕ МОЛОКО · 8,5% ЖИРНОСТИ</span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span class="mono-text">380 г</span>
+      </div>
+
+      <div class="hero-split">
+        <h1 class="hero-word hero-word-left" id="hero-title-left" aria-label="Тягучая классика">Тягучая</h1>
+        <div class="hero-center-spacer" aria-hidden="true">
+          <div class="drag-badge">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"></path>
+            </svg>
+            <span>Покрути банку</span>
+          </div>
+        </div>
+        <div class="hero-word hero-word-right" aria-hidden="true" id="hero-title-right">классика</div>
+      </div>
+
+      <div class="hero-bottom">
+        <p class="hero-lead" id="hero-lead">
+          Два ингредиента, томлёные до шёлковой густоты.
+          Тот самый ромбовый синий рисунок, который открывают раньше, чем ставят чайник.
+        </p>
+
+        <div class="hero-cta-row">
+          <button type="button" class="btn-primary" id="hero-open-btn">
+            <span id="hero-open-label">Открыть крышку</span>
+          </button>
+          <a href="#chapter-composition" class="btn-ghost">Состав и ГОСТ</a>
+        </div>
+
+        <div class="scroll-cue" aria-hidden="true">
+          <span class="scroll-cue-line"></span>
+          <span class="mono-text">ЛИСТАЙ ВНИЗ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · CRAFT / ANATOMY -->
+    <section class="chapter chapter-side chapter-left" id="chapter-craft" data-chapter="1">
+      <article class="panel reveal">
+        <span class="chapter-index">02 · РЕМЕСЛО УПАКОВКИ</span>
+        <h2 class="chapter-title">Жесть, которая<br><em>держит тишину</em></h2>
+        <p class="chapter-copy">
+          Холоднокатаный лист 0,22 мм с двойным закаточным швом и рельефными рёбрами жёсткости.
+          Ни грамма консервантов — только вакуум, плотная жестяная стенка и концентрическая крышка с ключом.
+        </p>
+
+        <div class="spec-chips" role="group" aria-label="Выбор ракурса 3D-банки">
+          <button type="button" class="chip-btn is-active" data-preset="front">Фасад</button>
+          <button type="button" class="chip-btn" data-preset="lid">Крышка и ключ</button>
+          <button type="button" class="chip-btn" data-preset="seam">Боковой шов</button>
+          <button type="button" class="chip-btn" data-preset="back">Оборот</button>
+        </div>
+
+        <dl class="micro-list">
+          <div>
+            <dt>Корпус</dt>
+            <dd>Белая жесть ЭЖК, 0,22 мм</dd>
+          </div>
+          <div>
+            <dt>Этикетка</dt>
+            <dd>Матовая бумага с выборочным лаком</dd>
+          </div>
+          <div>
+            <dt>Герметичность</dt>
+            <dd>Двойной шов · 12 месяцев хранения</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <!-- 03 · COMPOSITION / BACK LABEL -->
+    <section class="chapter chapter-side chapter-right" id="chapter-composition" data-chapter="2">
+      <article class="panel reveal">
+        <span class="chapter-index">03 · ЧЕСТНЫЙ ОБОРОТ</span>
+        <h2 class="chapter-title">Ничего лишнего.<br><em>Проверьте этикетку.</em></h2>
+        <p class="chapter-copy">
+          Мы развернули банку обратной стороной — там нет мелких оправданий.
+          Только цельное фермерское молоко, обезжиренное молоко и чистая сахароза.
+          Сварено под вакуумом при щадящей температуре, чтобы сохранить цвет топлёных сливок.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-num">2</span>
+            <span class="stat-label">ингредиента<br>в основе</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">8,5%</span>
+            <span class="stat-label">массовая доля<br>молочного жира</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">2,4 л</span>
+            <span class="stat-label">свежего молока<br>на одну банку</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">0</span>
+            <span class="stat-label">растительных<br>жиров и крахмала</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 04 · POUR / TEXTURE -->
+    <section class="chapter chapter-side chapter-left" id="chapter-pour" data-chapter="3">
+      <article class="panel reveal">
+        <span class="chapter-index">04 · МОМЕНТ ТЯГУЧЕСТИ</span>
+        <h2 class="chapter-title">Щелчок кольца —<br><em>и густая лента</em></h2>
+        <p class="chapter-copy" id="pour-copy">
+          Крем тянется ровной глянцевой нитью, не расслаивается и не крупит.
+          На горячие сырники, прямо в утренний кофе или просто чайной ложкой —
+          консистенция откалибрована охлаждением под кристаллизацией лактозы.
+        </p>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="chapter-lid-btn">
+            <span id="chapter-lid-label">Закрыть крышку</span>
+          </button>
+          <button type="button" class="btn-ghost" id="chapter-ribbon-btn">
+            <span id="chapter-ribbon-label">Скрыть ленту</span>
+          </button>
+        </div>
+
+        <label class="slider-control" for="lid-range">
+          <span class="mono-text">ОТКРЫТИЕ КРЫШКИ</span>
+          <input type="range" id="lid-range" min="0" max="100" value="100" step="1">
+          <span class="mono-text" id="lid-range-val">100%</span>
+        </label>
+      </article>
+    </section>
+
+    <!-- 05 · TWO FLAVORS -->
+    <section class="chapter chapter-flavors" id="chapter-flavors" data-chapter="4">
+      <div class="flavors-head reveal">
+        <span class="chapter-index">05 · ДВА ХАРАКТЕРА</span>
+        <h2 class="chapter-title">Одна рецептура —<br><em>два состояния тепла</em></h2>
+      </div>
+
+      <div class="flavor-cards">
+        <button type="button" class="flavor-card is-selected" data-flavor-card="classic" id="card-classic">
+          <div class="flavor-card-top">
+            <span class="swatch swatch-classic" aria-hidden="true"></span>
+            <span class="mono-text">№ 01 · КЛАССИКА</span>
+          </div>
+          <h3>Цельное сгущённое</h3>
+          <p>Нежная сливочная сладость и чистый аромат парного молока. Для блинов, сырников и утреннего раф-кофе.</p>
+          <div class="flavor-card-meta">
+            <span>8,5% жирности</span>
+            <span>328 ккал</span>
+            <span>195 ₽</span>
+          </div>
+        </button>
+
+        <button type="button" class="flavor-card" data-flavor-card="boiled" id="card-boiled">
+          <div class="flavor-card-top">
+            <span class="swatch swatch-boiled" aria-hidden="true"></span>
+            <span class="mono-text">№ 02 · ТОМЛЕНИЕ</span>
+          </div>
+          <h3>Варёное карамельное</h3>
+          <p>Четыре часа медленного томления в банке до плотного янтарного ириса с нотой жжёных сливок. Для орешков и тортов.</p>
+          <div class="flavor-card-meta">
+            <span>8,5% жирности</span>
+            <span>336 ккал</span>
+            <span>225 ₽</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 06 · ON THE TABLE & FOOTER -->
+    <section class="chapter chapter-table" id="chapter-table" data-chapter="5">
+      <div class="table-section reveal">
+        <div class="section-heading">
+          <span class="chapter-index">06 · НА СТОЛ</span>
+          <h2 class="chapter-title">Четыре способа<br><em>не дождаться завтрака</em></h2>
+        </div>
+
+        <div class="pairing-grid">
+          <article class="pairing-card">
+            <span class="mono-text">01 · ЗАВТРАК</span>
+            <h3>Сырники с корочкой</h3>
+            <p>Две ложки холодной классики на горячий творог и цедра апельсина.</p>
+          </article>
+          <article class="pairing-card">
+            <span class="mono-text">02 · НАПИТОК</span>
+            <h3>Советский раф</h3>
+            <p>Двойной эспрессо, 25 г сгущёнки и взбитые сливки до бархатной пены.</p>
+          </article>
+          <article class="pairing-card">
+            <span class="mono-text">03 · ВЫПЕЧКА</span>
+            <h3>Орешки с варёной</h3>
+            <p>Густой янтарный крем и щепотка морской соли в хрустящем песочном тесте.</p>
+          </article>
+          <article class="pairing-card">
+            <span class="mono-text">04 · ДЕСЕРТ</span>
+            <h3>Блинный торт</h3>
+            <p>Тонкие кружевные блины, прослоенные взбитым маслом со сгущённым молоком.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="specs-sheet reveal">
+        <div class="specs-sheet-head">
+          <span class="chapter-index">СПЕЦИФИКАЦИЯ · ГОСТ 31688-2012</span>
+          <span class="mono-text">НЕТТО 380 г</span>
+        </div>
+        <div class="specs-table-wrap">
+          <table class="specs-table">
+            <thead>
+              <tr>
+                <th>Показатель</th>
+                <th>Классическая</th>
+                <th>Варёная</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Состав</td>
+                <td>Молоко цельное, обезжиренное, сахароза</td>
+                <td>Молоко цельное, обезжиренное, сахароза</td>
+              </tr>
+              <tr>
+                <td>Жирность</td>
+                <td>8,5%</td>
+                <td>8,5%</td>
+              </tr>
+              <tr>
+                <td>Белки / Жиры / Углеводы</td>
+                <td>7,2 / 8,5 / 56,0 г</td>
+                <td>7,0 / 8,5 / 57,5 г</td>
+              </tr>
+              <tr>
+                <td>Энергетическая ценность</td>
+                <td>328 ккал / 1380 кДж</td>
+                <td>336 ккал / 1410 кДж</td>
+              </tr>
+              <tr>
+                <td>Срок годности</td>
+                <td>12 мес. при 0…+10 °C</td>
+                <td>8 мес. при 0…+10 °C</td>
+              </tr>
+              <tr>
+                <td>Упаковка</td>
+                <td>Жестяная банка с ключом, 380 г</td>
+                <td>Жестяная банка с ключом, 380 г</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="closing-banner reveal">
+        <span class="mono-pill">ДЕГУСТАЦИОННЫЙ НАБОР</span>
+        <h2>Вкус, который<br><em>помнят руки</em></h2>
+        <p>Соберите свою коробку из 6, 12 или 24 банок. Доставка в плотном крафт-коробе, чтобы ни одна жестянка не помялась.</p>
+        <div class="hero-cta-row">
+          <button type="button" class="btn-primary" id="closing-order-btn" command="show-modal" commandfor="order-dialog">
+            Собрать коробку
+          </button>
+          <a href="#chapter-hero" class="btn-ghost">Наверх к банке</a>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div>
+          <span class="brand-name">БЕЛОЕ ЗОЛОТО</span>
+          <span class="footer-note">Концептуальная интерактивная 3D-витрина · Вымышленная марка</span>
+        </div>
+        <div class="mono-text">Three.js PBR · WebGL · ГОСТ 31688-2012</div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Native accessible Order / Tasting Box modal -->
+  <dialog id="order-dialog" class="order-dialog" closedby="any" aria-labelledby="order-title">
+    <form method="dialog" class="dialog-inner" id="order-form">
+      <div class="dialog-head">
+        <div>
+          <span class="mono-text">ДЕГУСТАЦИОННАЯ КОРОБКА</span>
+          <h1 id="order-title">Соберите заказ</h1>
+        </div>
+        <button type="submit" value="cancel" class="dialog-close" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="order-rows">
+        <div class="order-row">
+          <div>
+            <strong>Классическая · 8,5%</strong>
+            <span class="order-sub">380 г · 195 ₽ / шт.</span>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-qty-target="classic" data-delta="-1" aria-label="Уменьшить количество классической">−</button>
+            <output id="qty-classic" aria-live="polite">4</output>
+            <button type="button" class="step-btn" data-qty-target="classic" data-delta="1" aria-label="Увеличить количество классической">+</button>
+          </div>
+        </div>
+
+        <div class="order-row">
+          <div>
+            <strong>Варёная · Карамель</strong>
+            <span class="order-sub">380 г · 225 ₽ / шт.</span>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-qty-target="boiled" data-delta="-1" aria-label="Уменьшить количество варёной">−</button>
+            <output id="qty-boiled" aria-live="polite">2</output>
+            <button type="button" class="step-btn" data-qty-target="boiled" data-delta="1" aria-label="Увеличить количество варёной">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-summary">
+        <div>
+          <span class="mono-text">ИТОГО В КОРОБКЕ</span>
+          <strong id="order-count">6 банок</strong>
+        </div>
+        <div class="order-total-wrap">
+          <span class="mono-text">К ОПЛАТЕ</span>
+          <strong id="order-total">1 230 ₽</strong>
+        </div>
+      </div>
+
+      <p class="dialog-hint">Это демонстрационная рекламная страница — реального списания не происходит.</p>
+
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn-ghost">Отмена</button>
+        <button type="submit" value="confirm" class="btn-primary" autofocus id="order-confirm-btn">Оформить набор</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
